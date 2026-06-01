@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Loquita 💙</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #ddeeff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lora', serif;
+    padding: 1.2rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #7fb3e8;
+    opacity: 0;
+    animation: twinkle var(--d) ease-in-out infinite var(--delay);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.45; transform: scale(1.2); }
+  }
+
+  .scene {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .envelope-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.7 / 1;
+    cursor: pointer;
+    transition: transform 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .envelope-wrap:active { transform: scale(0.98); }
+  .envelope-wrap.opened { pointer-events: none; }
+
+  .envelope { width: 100%; height: 100%; position: relative; }
+
+  .env-body {
+    position: absolute;
+    inset: 0;
+    background: #cce0f5;
+    border-radius: 10px;
+    border: 1.5px solid #7fb3e8;
+    overflow: hidden;
+  }
+  .env-body::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 50%;
+    background: #b8d4ef;
+    border-top: 1.5px solid #7fb3e8;
+  }
+  .env-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #a8cce8 1px, transparent 1px);
+    background-size: 18px 18px;
+    opacity: 0.3;
+  }
+
+  .env-left-flap {
+    position: absolute; top: 0; left: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 50% 0 50% 50%;
+    border-color: transparent transparent transparent #b8d4ef;
+    z-index: 1; opacity: 0.7;
+  }
+  .env-right-flap {
+    position: absolute; top: 0; right: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 50% 50% 50% 0;
+    border-color: transparent #a8c8e8 transparent transparent;
+    z-index: 1; opacity: 0.7;
+  }
+
+  .env-top-flap {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 0;
+    border-style: solid;
+    border-width: 35% 50% 0 50%;
+    border-color: #93bfe0 transparent transparent transparent;
+    z-index: 10;
+    transform-origin: top center;
+    transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .env-top-flap.open { transform: rotateX(180deg); }
+
+  .seal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #3a7bd5, #1a56a8);
+    border-radius: 50%;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border: 2px solid #1a4a90;
+    box-shadow: 0 3px 14px rgba(30,80,170,0.35);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .seal.hidden {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none;
+  }
+
+  .letter-wrap {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 88%;
+    z-index: 5;
+    opacity: 0;
+    transition: top 1s cubic-bezier(0.4,0,0.2,1), opacity 0.5s;
+  }
+  .letter-wrap.rising { top: -420px; opacity: 1; }
+
+  .hint {
+    text-align: center;
+    margin-top: 1rem;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #3a6fa8;
+    opacity: 0;
+    animation: fadeHint 1s ease 0.8s forwards;
+  }
+  @keyframes fadeHint { to { opacity: 1; } }
+  .hint.hidden { opacity: 0; visibility: hidden; }
+
+  .letter {
+    background: #f4f9ff;
+    border-radius: 10px;
+    padding: 1.8rem 1.6rem 2rem;
+    border: 1px solid #b8d4ef;
+    box-shadow: 0 8px 32px rgba(50,100,180,0.13);
+    position: relative;
+    overflow: hidden;
+  }
+  .letter::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #1a56a8, #5b9de8, #1a56a8);
+    border-radius: 10px 10px 0 0;
+  }
+  .letter::after {
+    content: '✦';
+    position: absolute;
+    bottom: 1rem; left: 1.2rem;
+    font-size: 16px;
+    color: #b8d4ef;
+    opacity: 0.5;
+  }
+  .letter-deco {
+    position: absolute;
+    top: 1rem; right: 1.2rem;
+    font-size: 16px;
+    color: #b8d4ef;
+    opacity: 0.5;
+  }
+  .letter-to {
+    font-family: 'Playfair Display', serif;
+    font-size: 12px;
+    color: #3a6fa8;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px dashed #b8d4ef;
+  }
+  .letter-body {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    line-height: 1.85;
+    color: #1e3a5f;
+  }
+  .letter-body p { margin-bottom: 1rem; }
+  .letter-signature {
+    margin-top: 1.6rem;
+    text-align: right;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 19px;
+    color: #1a56a8;
+  }
+  .letter-signature span {
+    display: block;
+    font-size: 11px;
+    font-style: normal;
+    color: #5a8cbf;
+    letter-spacing: 0.08em;
+    margin-bottom: 3px;
+    font-family: 'Lora', serif;
+  }
+
+  .full-scene {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 420px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .full-scene.visible { display: flex; }
+  .full-scene.show { opacity: 1; transform: translateY(0); }
+
+  .confetti-row {
+    display: flex;
+    gap: 10px;
+    font-size: 16px;
+    opacity: 0.7;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="starsEl"></div>
+
+<div class="scene" id="envelopeScene">
+  <div class="envelope-wrap" id="envelopeWrap" onclick="openEnvelope()">
+    <div class="envelope">
+      <div class="env-body"></div>
+      <div class="env-left-flap"></div>
+      <div class="env-right-flap"></div>
+      <div class="letter-wrap" id="letterRise">
+        <div class="letter">
+          <div class="letter-deco">✦</div>
+          <div class="letter-to">Para: Loquita 💙</div>
+          <div class="letter-body">
+            <p>A veces me pongo a pensar en lo curioso que es que existan tantas personas en el mundo y, aun así, haya algunas que logran hacer los días un poco más especiales.</p>
+            <p>Por eso quiero decirte algo simple: gracias por existir.</p>
+            <p>Gracias por tu forma de ser, por esas pequeñas cosas que quizá ni notas, pero que tienen la capacidad de alegrar momentos y dejar una huella bonita en quienes te rodean. Tu sonrisa, tus palabras y tu manera de ver la vida hacen que todo tenga un brillo diferente.</p>
+            <p>No sé si te lo dicen lo suficiente, pero tu presencia vale mucho más de lo que imaginas. Y aunque el mundo seguiría girando igual, para algunas personas sería un lugar un poco menos bonito sin ti.</p>
+            <p>Gracias por existir y por ser exactamente quien eres.</p>
+          </div>
+          <div class="letter-signature">
+            <span>Con cariño,</span>
+            ia 💙
+          </div>
+        </div>
+      </div>
+      <div class="env-top-flap" id="topFlap"></div>
+      <div class="seal" id="seal">💙</div>
+    </div>
+  </div>
+  <div class="hint" id="hint">Toca el sobre para abrirlo ✉️</div>
+</div>
+
+<div class="full-scene" id="fullScene">
+  <div class="confetti-row">💙 ✦ 💙 ✦ 💙</div>
+  <div class="letter" style="width:100%">
+    <div class="letter-deco">✦</div>
+    <div class="letter-to">Para: Loquita 💙</div>
+    <div class="letter-body">
+      <p>A veces me pongo a pensar en lo curioso que es que existan tantas personas en el mundo y, aun así, haya algunas que logran hacer los días un poco más especiales.</p>
+      <p>Por eso quiero decirte algo simple: gracias por existir.</p>
+      <p>Gracias por tu forma de ser, por esas pequeñas cosas que quizá ni notas, pero que tienen la capacidad de alegrar momentos y dejar una huella bonita en quienes te rodean. Tu sonrisa, tus palabras y tu manera de ver la vida hacen que todo tenga un brillo diferente.</p>
+      <p>No sé si te lo dicen lo suficiente, pero tu presencia vale mucho más de lo que imaginas. Y aunque el mundo seguiría girando igual, para algunas personas sería un lugar un poco menos bonito sin ti.</p>
+      <p>Gracias por existir y por ser exactamente quien eres.</p>
+    </div>
+    <div class="letter-signature">
+      <span>Con cariño,</span>
+      ia 💙
+    </div>
+  </div>
+  <div class="confetti-row" style="animation-delay:0.5s">✦ 💙 ✦ 💙 ✦</div>
+</div>
+
+<script>
+  const starsEl = document.getElementById('starsEl');
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement('div');
+    const size = 4 + Math.random() * 5;
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;--d:${2+Math.random()*4}s;--delay:-${Math.random()*4}s;`;
+    starsEl.appendChild(s);
+  }
+
+  function openEnvelope() {
+    document.getElementById('seal').classList.add('hidden');
+    document.getElementById('hint').classList.add('hidden');
+    document.getElementById('envelopeWrap').classList.add('opened');
+    setTimeout(() => document.getElementById('topFlap').classList.add('open'), 100);
+    setTimeout(() => document.getElementById('letterRise').classList.add('rising'), 600);
+    setTimeout(() => {
+      document.getElementById('envelopeScene').style.display = 'none';
+      const fs = document.getElementById('fullScene');
+      fs.classList.add('visible');
+      setTimeout(() => fs.classList.add('show'), 50);
+    }, 1900);
+  }
+</script>
+</body>
+</html>
